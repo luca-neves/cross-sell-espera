@@ -1,0 +1,64 @@
+# Playbook de growth: lembrete de recompra na home depois do pedido entregue.
+# O momento do lembrete vem do ciclo medido por departamento (saida/tese.json, ciclo_recompra).
+id: lembrete-home-pos-pedido
+nome: "Está na hora de repor: lembrete na home no ciclo do cliente"
+jornada: home_pos_pedido
+dono: growth
+versao: 1
+
+hipotese: >
+  Se a home pós-pedido mostrar, no dia em que o ciclo do departamento vence, os corredores que o cliente
+  comprou no último pedido daquele departamento, então o intervalo até o próximo pedido cai sem aumentar
+  o número de lembretes ignorados.
+
+elegibilidade:
+  - campo: pedidos_anteriores
+    operador: ">="
+    valor: 2
+    porque: "Ciclo só existe a partir da segunda compra."
+  - campo: dias_desde_ultimo_pedido
+    operador: ">="
+    valor: 6
+    porque: "Abaixo do 1º quartil do ciclo mais curto (hortifrúti, 6 dias) o lembrete chega antes da necessidade."
+  - campo: status_pedido
+    operador: in
+    valor: [entregue]
+    porque: "A home pós-pedido só faz sentido com o pedido anterior fechado."
+
+oferta:
+  tipo: recompra_no_ciclo
+  top_k: 3
+  min_compras: 2
+  desempate: mais_recente
+  excluir_departamentos: [alcohol]
+  porque_exclusao: "Bebida alcoólica não entra em lembrete automático."
+
+metricas:
+  primaria:
+    nome: dias_ate_proximo_pedido
+    descricao: "Intervalo até o próximo pedido (queremos que caia)"
+    direcao: menor
+    linha_de_base: null
+  secundarias:
+    - {nome: pedidos_por_cliente_30d, direcao: maior}
+  guardrails:
+    - {nome: descadastro_de_notificacao, direcao: menor}
+    - {nome: ticket_medio, direcao: maior_ou_igual}
+
+desenho:
+  unidade: cliente
+  porque_unidade: "O efeito é no hábito do cliente, que atravessa vários pedidos."
+  divisao: [0.5, 0.5]
+  alfa: 0.05
+  poder: 0.8
+  mde_relativo: 0.05
+  covariavel_cuped: intervalo_medio_antes_do_teste
+  duracao_minima_dias: 28
+
+decisao:
+  srm_p_minimo: 0.001
+  regra: "A mesma do playbook de espera."
+
+escala:
+  - {fase: piloto, fracao_trafego: 0.10, dias: 28, condicao: "sem SRM e descadastro estável"}
+  - {fase: escala, fracao_trafego: 0.95, dias: null, condicao: "decisão = escalar; 5% de holdout"}

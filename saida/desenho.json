@@ -1,0 +1,70 @@
+{
+ "linha_de_base": 0.13564985210581157,
+ "reducao_variancia_cuped": 0.09871615673160446,
+ "alfa": 0.05,
+ "poder": 0.8,
+ "mde_do_playbook": 0.1,
+ "efeito_de_desenho": {
+  "janela_dias": 14,
+  "pedidos": 128426,
+  "clientes": 48207,
+  "pedidos_por_cliente": 2.664052938369946,
+  "taxa_na_janela": 0.11123915718001028,
+  "efeito_de_desenho": 2.5720218462421913
+ },
+ "trafego_cenarios_premissa": [
+  5000,
+  20000,
+  100000
+ ],
+ "tabela": [
+  {
+   "mde_relativo": 0.05,
+   "efeito_absoluto_pp": 0.6782492605290579,
+   "pedidos_por_braco_ingenuo": 39159,
+   "pedidos_por_braco_sorteio_por_cliente": 100717,
+   "pedidos_por_braco_com_cuped": 90774,
+   "dias_por_trafego": {
+    "5000": 42,
+    "20000": 14,
+    "100000": 7
+   }
+  },
+  {
+   "mde_relativo": 0.1,
+   "efeito_absoluto_pp": 1.3564985210581157,
+   "pedidos_por_braco_ingenuo": 9574,
+   "pedidos_por_braco_sorteio_por_cliente": 24624,
+   "pedidos_por_braco_com_cuped": 22193,
+   "dias_por_trafego": {
+    "5000": 14,
+    "20000": 7,
+    "100000": 7
+   }
+  },
+  {
+   "mde_relativo": 0.15,
+   "efeito_absoluto_pp": 2.0347477815871735,
+   "pedidos_por_braco_ingenuo": 4157,
+   "pedidos_por_braco_sorteio_por_cliente": 10691,
+   "pedidos_por_braco_com_cuped": 9635,
+   "dias_por_trafego": {
+    "5000": 7,
+    "20000": 7,
+    "100000": 7
+   }
+  },
+  {
+   "mde_relativo": 0.2,
+   "efeito_absoluto_pp": 2.7129970421162315,
+   "pedidos_por_braco_ingenuo": 2282,
+   "pedidos_por_braco_sorteio_por_cliente": 5869,
+   "pedidos_por_braco_com_cuped": 5289,
+   "dias_por_trafego": {
+    "5000": 7,
+    "20000": 7,
+    "100000": 7
+   }
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+# Playbook de growth: cross-sell na jornada de espera (pedido feito, ainda não entregue).
+# Lido por cross_sell/playbook.py (validado com Pydantic). Cada critério leva o porquê e o número que o sustenta.
+id: cross-sell-espera
+nome: "Adicionar ao pedido: o que você costuma levar e não está no carrinho"
+jornada: espera
+dono: growth
+versao: 1
+
+hipotese: >
+  Se mostrarmos na tela de acompanhamento, ao cliente semanal com histórico, os 3 corredores que ele mais
+  compra e que não estão no carrinho, com "adicionar ao pedido" sem nova taxa de entrega, então mais itens
+  entram no primeiro pedido e menos clientes precisam de um segundo pedido no mesmo dia ou no dia seguinte.
+
+elegibilidade:
+  - campo: pedidos_anteriores
+    operador: ">="
+    valor: 3
+    porque: "O recomendador precisa de histórico: com 1 a 3 pedidos só 0,2% a 0,6% dos pedidos têm volta rápida previsível."
+  - campo: ritmo_medio_dias
+    operador: "<="
+    valor: 7
+    porque: "Cliente semanal com 4+ pedidos: 30% dos pedidos e 74% das voltas rápidas previsíveis (Instacart)."
+  - campo: status_pedido
+    operador: in
+    valor: [confirmado, em_separacao]
+    porque: "Depois de sair para entrega não dá para incluir item sem atrasar o pedido."
+
+oferta:
+  tipo: corredores_habituais_fora_do_carrinho
+  top_k: 3
+  min_compras: 1
+  desempate: mais_recente
+  excluir_departamentos: [alcohol]
+  porque_exclusao: "Bebida alcoólica exige confirmação de idade na entrega; fica fora da oferta automática."
+
+metricas:
+  primaria:
+    nome: volta_rapida
+    descricao: "Cliente com novo pedido em até 1 dia (queremos que caia: a demanda entrou no primeiro)"
+    direcao: menor
+    linha_de_base: 0.1356
+  secundarias:
+    - {nome: itens_por_pedido_original, direcao: maior}
+    - {nome: itens_em_24h_por_cliente, direcao: maior, descricao: "soma dos dois pedidos: separa antecipação de demanda nova"}
+  guardrails:
+    - {nome: atraso_de_entrega, direcao: menor, descricao: "incluir item mexe na separação"}
+    - {nome: cancelamento, direcao: menor}
+    - {nome: contato_com_suporte, direcao: menor}
+
+desenho:
+  unidade: cliente
+  porque_unidade: "Sortear por pedido deixaria o mesmo cliente ver e não ver a oferta; o efeito vaza entre pedidos."
+  divisao: [0.5, 0.5]
+  alfa: 0.05
+  poder: 0.8
+  mde_relativo: 0.10
+  covariavel_cuped: taxa_de_volta_rapida_antes_do_teste
+  duracao_minima_dias: 14
+
+decisao:
+  srm_p_minimo: 0.001
+  regra: >
+    SRM falhou -> invalidar. Guardrail pior e significativo -> encerrar. Primária melhor e significativa ->
+    escalar. Primária pior e significativa -> encerrar. IC inteiro abaixo do MDE -> encerrar. Senão -> iterar.
+
+escala:
+  - {fase: piloto, fracao_trafego: 0.10, dias: 14, condicao: "sem SRM e guardrails estáveis"}
+  - {fase: teste, fracao_trafego: 0.50, dias: 14, condicao: "amostra do desenho atingida"}
+  - {fase: escala, fracao_trafego: 0.95, dias: null, condicao: "decisão = escalar; 5% ficam de holdout para medir o efeito ao longo do tempo"}

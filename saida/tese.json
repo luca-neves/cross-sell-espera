@@ -1,0 +1,642 @@
+{
+ "fonte": "Instacart Market Basket Analysis (2017), arquivos prior + train",
+ "janela_volta_dias": 1,
+ "min_compras_previsivel": 2,
+ "base": {
+  "pedidos_brutos_com_itens": 3346083,
+  "pedidos_validos": 3346083,
+  "itens_brutos": 33819106,
+  "itens_validos": 33819106,
+  "itens_rejeitados_produto_desconhecido": 0,
+  "itens_duplicados": 0,
+  "clientes": 206209,
+  "corredores": 134,
+  "linhas_cliente_pedido_corredor": 24329222
+ },
+ "volta_rapida": {
+  "pares_pedido_seguinte": 3139874,
+  "voltas_rapidas": 210289,
+  "taxa_volta_rapida": 0.06697370658822616,
+  "voltas_mesmo_dia": 66562,
+  "voltas_com_corredor_novo": 0.8444141158120492,
+  "voltas_com_esquecido_previsivel": 0.6522737756135604,
+  "corredores_novos_por_volta": 3.027148352980898,
+  "fracao_esquecido_previsivel": 0.6037739405821143
+ },
+ "concentracao": {
+  "corredores_com_esquecido": 134,
+  "corredores_para_80pct": 43,
+  "top_corredores": [
+   {
+    "aisle": "fresh fruits",
+    "department": "produce",
+    "ocorrencias": 24341,
+    "itens": 40412.0,
+    "acumulado": 0.06333062745220477
+   },
+   {
+    "aisle": "fresh vegetables",
+    "department": "produce",
+    "ocorrencias": 21476,
+    "itens": 41640.0,
+    "acumulado": 0.11920707275698066
+   },
+   {
+    "aisle": "packaged vegetables fruits",
+    "department": "produce",
+    "ocorrencias": 20765,
+    "itens": 27399.0,
+    "acumulado": 0.173233632020981
+   },
+   {
+    "aisle": "milk",
+    "department": "dairy eggs",
+    "ocorrencias": 14316,
+    "itens": 16452.0,
+    "acumulado": 0.21048112647912828
+   },
+   {
+    "aisle": "packaged cheese",
+    "department": "dairy eggs",
+    "ocorrencias": 13399,
+    "itens": 16837.0,
+    "acumulado": 0.24534276228834287
+   },
+   {
+    "aisle": "yogurt",
+    "department": "dairy eggs",
+    "ocorrencias": 13092,
+    "itens": 23009.0,
+    "acumulado": 0.27940564280287655
+   },
+   {
+    "aisle": "water seltzer sparkling water",
+    "department": "beverages",
+    "ocorrencias": 10937,
+    "itens": 15854.0,
+    "acumulado": 0.3078616254019795
+   },
+   {
+    "aisle": "soy lactosefree",
+    "department": "dairy eggs",
+    "ocorrencias": 10349,
+    "itens": 12097.0,
+    "acumulado": 0.33478774443993464
+   },
+   {
+    "aisle": "chips pretzels",
+    "department": "snacks",
+    "ocorrencias": 9734,
+    "itens": 13182.0,
+    "acumulado": 0.36011375107975063
+   },
+   {
+    "aisle": "bread",
+    "department": "bakery",
+    "ocorrencias": 9675,
+    "itens": 10959.0,
+    "acumulado": 0.3852862510016964
+   },
+   {
+    "aisle": "fresh herbs",
+    "department": "produce",
+    "ocorrencias": 7958,
+    "itens": 10118.0,
+    "acumulado": 0.4059914452527397
+   },
+   {
+    "aisle": "refrigerated",
+    "department": "beverages",
+    "ocorrencias": 7624,
+    "itens": 10343.0,
+    "acumulado": 0.4258276353721107
+   },
+   {
+    "aisle": "eggs",
+    "department": "dairy eggs",
+    "ocorrencias": 6953,
+    "itens": 7148.0,
+    "acumulado": 0.4439180118018046
+   },
+   {
+    "aisle": "ice cream ice",
+    "department": "frozen",
+    "ocorrencias": 6586,
+    "itens": 9580.0,
+    "acumulado": 0.46105352441016995
+   },
+   {
+    "aisle": "cream",
+    "department": "dairy eggs",
+    "ocorrencias": 6533,
+    "itens": 7133.0,
+    "acumulado": 0.4780511411533298
+   }
+  ],
+  "departamentos": [
+   {
+    "department": "produce",
+    "esquecido_previsivel": 77545,
+    "presenca_em_pedidos": 5101510,
+    "fatia_esquecido": 0.2017572616482979,
+    "fatia_presenca": 0.2096865242957625,
+    "indice_esquecimento": 0.9621851586595981
+   },
+   {
+    "department": "dairy eggs",
+    "esquecido_previsivel": 75709,
+    "presenca_em_pedidos": 4453155,
+    "fatia_esquecido": 0.19698034073287748,
+    "fatia_presenca": 0.18303729564389687,
+    "indice_esquecimento": 1.0761759784525395
+   },
+   {
+    "department": "snacks",
+    "esquecido_previsivel": 40015,
+    "presenca_em_pedidos": 2306372,
+    "fatia_esquecido": 0.1041113782301456,
+    "fatia_presenca": 0.09479842799740987,
+    "indice_esquecimento": 1.098239500690773
+   },
+   {
+    "department": "beverages",
+    "esquecido_previsivel": 37255,
+    "presenca_em_pedidos": 2155028,
+    "fatia_esquecido": 0.09693038600435022,
+    "fatia_presenca": 0.0885777605218942,
+    "indice_esquecimento": 1.094297094815255
+   },
+   {
+    "department": "pantry",
+    "esquecido_previsivel": 29615,
+    "presenca_em_pedidos": 1667788,
+    "fatia_esquecido": 0.07705256694453984,
+    "fatia_presenca": 0.06855081514731544,
+    "indice_esquecimento": 1.1240211626798917
+   },
+   {
+    "department": "frozen",
+    "esquecido_previsivel": 23540,
+    "presenca_em_pedidos": 1772726,
+    "fatia_esquecido": 0.06124657862145764,
+    "fatia_presenca": 0.07286406445713718,
+    "indice_esquecimento": 0.84055945928581
+   },
+   {
+    "department": "bakery",
+    "esquecido_previsivel": 18116,
+    "presenca_em_pedidos": 1110439,
+    "fatia_esquecido": 0.047134367812503256,
+    "fatia_presenca": 0.04564219110664534,
+    "indice_esquecimento": 1.0326929244560448
+   },
+   {
+    "department": "deli",
+    "esquecido_previsivel": 14274,
+    "presenca_em_pedidos": 944085,
+    "fatia_esquecido": 0.0371382184894939,
+    "fatia_presenca": 0.038804570076264665,
+    "indice_esquecimento": 0.9570578521164956
+   },
+   {
+    "department": "canned goods",
+    "esquecido_previsivel": 13481,
+    "presenca_em_pedidos": 905015,
+    "fatia_esquecido": 0.03507498412896646,
+    "fatia_presenca": 0.0371986823088712,
+    "indice_esquecimento": 0.9429093169948581
+   },
+   {
+    "department": "dry goods pasta",
+    "esquecido_previsivel": 10607,
+    "presenca_em_pedidos": 790373,
+    "fatia_esquecido": 0.027597385702540406,
+    "fatia_presenca": 0.03248657108723,
+    "indice_esquecimento": 0.8495013409829681
+   },
+   {
+    "department": "household",
+    "esquecido_previsivel": 9225,
+    "presenca_em_pedidos": 651798,
+    "fatia_esquecido": 0.024001685972087794,
+    "fatia_presenca": 0.02679074571311816,
+    "indice_esquecimento": 0.8958946581444094
+   },
+   {
+    "department": "meat seafood",
+    "esquecido_previsivel": 9212,
+    "presenca_em_pedidos": 689828,
+    "fatia_esquecido": 0.023967862457980788,
+    "fatia_presenca": 0.028353886532006656,
+    "indice_esquecimento": 0.8453113625507811
+   },
+   {
+    "department": "breakfast",
+    "esquecido_previsivel": 9019,
+    "presenca_em_pedidos": 616704,
+    "fatia_esquecido": 0.023465713363930604,
+    "fatia_presenca": 0.025348282818086005,
+    "indice_esquecimento": 0.925731874318043
+   },
+   {
+    "department": "personal care",
+    "esquecido_previsivel": 4530,
+    "presenca_em_pedidos": 411496,
+    "fatia_esquecido": 0.011786193761903275,
+    "fatia_presenca": 0.01691365223269367,
+    "indice_esquecimento": 0.6968449865086415
+   },
+   {
+    "department": "international",
+    "esquecido_previsivel": 3749,
+    "presenca_em_pedidos": 240387,
+    "fatia_esquecido": 0.009754181106705381,
+    "fatia_presenca": 0.009880587221408067,
+    "indice_esquecimento": 0.9872066192150195
+   },
+   {
+    "department": "alcohol",
+    "esquecido_previsivel": 2955,
+    "presenca_em_pedidos": 117259,
+    "fatia_esquecido": 0.007688344937400481,
+    "fatia_presenca": 0.004819677341100345,
+    "indice_esquecimento": 1.5951990959720992
+   },
+   {
+    "department": "babies",
+    "esquecido_previsivel": 2796,
+    "presenca_em_pedidos": 193223,
+    "fatia_esquecido": 0.0072746573417840086,
+    "fatia_presenca": 0.007942013106707646,
+    "indice_esquecimento": 0.9159714601377321
+   },
+   {
+    "department": "pets",
+    "esquecido_previsivel": 823,
+    "presenca_em_pedidos": 63445,
+    "fatia_esquecido": 0.0021412886238513012,
+    "fatia_presenca": 0.0026077693729787167,
+    "indice_esquecimento": 0.8211188635156876
+   },
+   {
+    "department": "missing",
+    "esquecido_previsivel": 732,
+    "presenca_em_pedidos": 66410,
+    "fatia_esquecido": 0.0019045240251022511,
+    "fatia_presenca": 0.002729639279052984,
+    "indice_esquecimento": 0.6977200393170643
+   },
+   {
+    "department": "bulk",
+    "esquecido_previsivel": 669,
+    "presenca_em_pedidos": 35400,
+    "fatia_esquecido": 0.0017406100721221393,
+    "fatia_presenca": 0.0014550403625730407,
+    "indice_esquecimento": 1.19626239717784
+   },
+   {
+    "department": "other",
+    "esquecido_previsivel": 481,
+    "presenca_em_pedidos": 36781,
+    "fatia_esquecido": 0.0012514700219592662,
+    "fatia_presenca": 0.0015118033778474297,
+    "indice_esquecimento": 0.827799461422796
+   }
+  ]
+ },
+ "segmentos": [
+  {
+   "tempo_de_casa": "1) 1–3 pedidos",
+   "ritmo": "0) sem histórico",
+   "pedidos": 206209,
+   "taxa_volta_rapida": 0.03744259464911813,
+   "taxa_volta_com_previsivel": 0.0,
+   "fatia_pedidos": 0.06567429138876274,
+   "fatia_volta_previsivel": 0.0
+  },
+  {
+   "tempo_de_casa": "1) 1–3 pedidos",
+   "ritmo": "1) semanal (≤7 dias)",
+   "pedidos": 114261,
+   "taxa_volta_rapida": 0.0634774770044022,
+   "taxa_volta_com_previsivel": 0.005846264254645067,
+   "fatia_pedidos": 0.036390313751443526,
+   "fatia_volta_previsivel": 0.00487001151888952
+  },
+  {
+   "tempo_de_casa": "1) 1–3 pedidos",
+   "ritmo": "2) quinzenal (8–15)",
+   "pedidos": 110419,
+   "taxa_volta_rapida": 0.029858991659044185,
+   "taxa_volta_com_previsivel": 0.0030338981515862307,
+   "fatia_pedidos": 0.035166697771948814,
+   "fatia_volta_previsivel": 0.0024422961958502835
+  },
+  {
+   "tempo_de_casa": "1) 1–3 pedidos",
+   "ritmo": "3) mensal (16+)",
+   "pedidos": 179052,
+   "taxa_volta_rapida": 0.024691151173960636,
+   "taxa_volta_com_previsivel": 0.001848624980452606,
+   "fatia_pedidos": 0.057025218209393116,
+   "fatia_volta_previsivel": 0.0024131344502281906
+  },
+  {
+   "tempo_de_casa": "2) 4–10 pedidos",
+   "ritmo": "1) semanal (≤7 dias)",
+   "pedidos": 194226,
+   "taxa_volta_rapida": 0.09337060949615396,
+   "taxa_volta_com_previsivel": 0.05140918311657554,
+   "fatia_pedidos": 0.06185789620857397,
+   "fatia_volta_previsivel": 0.0727950075091495
+  },
+  {
+   "tempo_de_casa": "2) 4–10 pedidos",
+   "ritmo": "2) quinzenal (8–15)",
+   "pedidos": 385285,
+   "taxa_volta_rapida": 0.03691553006216178,
+   "taxa_volta_com_previsivel": 0.01776606927339502,
+   "fatia_pedidos": 0.12270715321697623,
+   "fatia_volta_previsivel": 0.04990303719580655
+  },
+  {
+   "tempo_de_casa": "2) 4–10 pedidos",
+   "ritmo": "3) mensal (16+)",
+   "pedidos": 345528,
+   "taxa_volta_rapida": 0.023662337060961776,
+   "taxa_volta_com_previsivel": 0.009078859021555417,
+   "fatia_pedidos": 0.11004518015691075,
+   "fatia_volta_previsivel": 0.022870099004126388
+  },
+  {
+   "tempo_de_casa": "3) 11–30 pedidos",
+   "ritmo": "1) semanal (≤7 dias)",
+   "pedidos": 323481,
+   "taxa_volta_rapida": 0.11858501735805194,
+   "taxa_volta_com_previsivel": 0.0907626723053286,
+   "fatia_pedidos": 0.10302356081804556,
+   "fatia_volta_previsivel": 0.21404721286616216
+  },
+  {
+   "tempo_de_casa": "3) 11–30 pedidos",
+   "ritmo": "2) quinzenal (8–15)",
+   "pedidos": 620229,
+   "taxa_volta_rapida": 0.04267133590980106,
+   "taxa_volta_com_previsivel": 0.029344000361156926,
+   "fatia_pedidos": 0.1975330857225481,
+   "fatia_volta_previsivel": 0.13268594258052288
+  },
+  {
+   "tempo_de_casa": "3) 11–30 pedidos",
+   "ritmo": "3) mensal (16+)",
+   "pedidos": 102988,
+   "taxa_volta_rapida": 0.026469103196488913,
+   "taxa_volta_com_previsivel": 0.014613353012001399,
+   "fatia_pedidos": 0.03280004229469081,
+   "fatia_volta_previsivel": 0.010972106790312469
+  },
+  {
+   "tempo_de_casa": "4) 31+ pedidos",
+   "ritmo": "1) semanal (≤7 dias)",
+   "pedidos": 434325,
+   "taxa_volta_rapida": 0.16726644793645312,
+   "taxa_volta_com_previsivel": 0.14181776319576353,
+   "fatia_pedidos": 0.13832561433993848,
+   "fatia_volta_previsivel": 0.4490544303982036
+  },
+  {
+   "tempo_de_casa": "4) 31+ pedidos",
+   "ritmo": "2) quinzenal (8–15)",
+   "pedidos": 123871,
+   "taxa_volta_rapida": 0.05540441265510087,
+   "taxa_volta_com_previsivel": 0.04201952030741659,
+   "fatia_pedidos": 0.0394509461207679,
+   "fatia_volta_previsivel": 0.03794672149074844
+  }
+ ],
+ "elegiveis": {
+  "criterio": "pedido >= 4 and ritmo_medio <= 7",
+  "pedidos_elegiveis": 952032,
+  "fracao_pedidos_elegiveis": 0.303207071366558,
+  "clientes_elegiveis": 48207,
+  "taxa_volta_rapida_elegiveis": 0.13564985210581157,
+  "correlacao_covariavel": 0.31419127411754205,
+  "reducao_variancia_cuped": 0.09871615673160446
+ },
+ "backtest": {
+  "top_k": 3,
+  "excluidos": [
+   "alcohol"
+  ],
+  "personalizado": {
+   "volta_rapida_elegiveis": {
+    "pares": 129143,
+    "taxa_acerto_algum": 0.5741310020674756,
+    "precisao": 0.2863414748671555,
+    "cobertura_do_esquecido": 0.265930333409244
+   },
+   "volta_rapida_nao_elegiveis": {
+    "pares": 58454,
+    "taxa_acerto_algum": 0.4362917849933281,
+    "precisao": 0.20283103386489876,
+    "cobertura_do_esquecido": 0.21668683775038902
+   },
+   "amostra_demais_pedidos_elegiveis": {
+    "pares": 41173,
+    "taxa_acerto_algum": 0.714958832244432,
+    "precisao": 0.3908369697813219,
+    "cobertura_do_esquecido": null
+   },
+   "amostra_demais_pedidos_nao_elegiveis": {
+    "pares": 76047,
+    "taxa_acerto_algum": 0.6694281168224914,
+    "precisao": 0.3512719241609931,
+    "cobertura_do_esquecido": null
+   }
+  },
+  "mais_vendidos": {
+   "volta_rapida_elegiveis": {
+    "pares": 129143,
+    "taxa_acerto_algum": 0.41522962917076417,
+    "precisao": 0.1869684509936014,
+    "cobertura_do_esquecido": 0.17549168293900175
+   },
+   "volta_rapida_nao_elegiveis": {
+    "pares": 58454,
+    "taxa_acerto_algum": 0.3337838300201868,
+    "precisao": 0.14740935892610713,
+    "cobertura_do_esquecido": 0.1596191370069405
+   },
+   "amostra_demais_pedidos_elegiveis": {
+    "pares": 41173,
+    "taxa_acerto_algum": 0.5179850873145022,
+    "precisao": 0.24530639011002356,
+    "cobertura_do_esquecido": null
+   },
+   "amostra_demais_pedidos_nao_elegiveis": {
+    "pares": 76047,
+    "taxa_acerto_algum": 0.481807303378174,
+    "precisao": 0.2243305674999233,
+    "cobertura_do_esquecido": null
+   }
+  }
+ },
+ "ciclo_recompra": [
+  {
+   "department": "produce",
+   "recompras": 4471812,
+   "p25": 6.0,
+   "mediana": 10.0,
+   "p75": 22.0
+  },
+  {
+   "department": "alcohol",
+   "recompras": 85474,
+   "p25": 5.0,
+   "mediana": 11.0,
+   "p75": 27.0
+  },
+  {
+   "department": "babies",
+   "recompras": 149601,
+   "p25": 7.0,
+   "mediana": 12.0,
+   "p75": 27.0
+  },
+  {
+   "department": "missing",
+   "recompras": 35460,
+   "p25": 7.0,
+   "mediana": 12.0,
+   "p75": 25.0
+  },
+  {
+   "department": "dairy eggs",
+   "recompras": 3610877,
+   "p25": 7.0,
+   "mediana": 14.0,
+   "p75": 30.0
+  },
+  {
+   "department": "beverages",
+   "recompras": 1686741,
+   "p25": 7.0,
+   "mediana": 14.0,
+   "p75": 29.0
+  },
+  {
+   "department": "snacks",
+   "recompras": 1722115,
+   "p25": 7.0,
+   "mediana": 15.0,
+   "p75": 30.0
+  },
+  {
+   "department": "bakery",
+   "recompras": 835072,
+   "p25": 7.0,
+   "mediana": 15.0,
+   "p75": 30.0
+  },
+  {
+   "department": "deli",
+   "recompras": 703466,
+   "p25": 7.0,
+   "mediana": 15.0,
+   "p75": 30.0
+  },
+  {
+   "department": "bulk",
+   "recompras": 21652,
+   "p25": 7.0,
+   "mediana": 15.0,
+   "p75": 32.0
+  },
+  {
+   "department": "pets",
+   "recompras": 47033,
+   "p25": 8.0,
+   "mediana": 16.0,
+   "p75": 30.0
+  },
+  {
+   "department": "frozen",
+   "recompras": 1292026,
+   "p25": 8.0,
+   "mediana": 17.0,
+   "p75": 31.0
+  },
+  {
+   "department": "meat seafood",
+   "recompras": 471309,
+   "p25": 8.0,
+   "mediana": 18.0,
+   "p75": 36.0
+  },
+  {
+   "department": "breakfast",
+   "recompras": 432536,
+   "p25": 9.0,
+   "mediana": 18.0,
+   "p75": 35.0
+  },
+  {
+   "department": "other",
+   "recompras": 18031,
+   "p25": 9.0,
+   "mediana": 20.0,
+   "p75": 43.0
+  },
+  {
+   "department": "canned goods",
+   "recompras": 612541,
+   "p25": 9.0,
+   "mediana": 21.0,
+   "p75": 42.0
+  },
+  {
+   "department": "dry goods pasta",
+   "recompras": 517504,
+   "p25": 11.0,
+   "mediana": 23.0,
+   "p75": 46.0
+  },
+  {
+   "department": "international",
+   "recompras": 137846,
+   "p25": 10.0,
+   "mediana": 24.0,
+   "p75": 51.0
+  },
+  {
+   "department": "pantry",
+   "recompras": 990662,
+   "p25": 12.0,
+   "mediana": 28.0,
+   "p75": 56.0
+  },
+  {
+   "department": "household",
+   "recompras": 373691,
+   "p25": 13.0,
+   "mediana": 29.0,
+   "p75": 55.0
+  },
+  {
+   "department": "personal care",
+   "recompras": 193933,
+   "p25": 14.0,
+   "mediana": 30.0,
+   "p75": 62.0
+  }
+ ],
+ "tempo_segundos": {
+  "base": 13.1,
+  "volta_rapida": 1.8,
+  "concentracao": 1.1,
+  "segmentos": 0.1,
+  "elegiveis": 1.1,
+  "backtest": 3.3,
+  "ciclo_recompra": 5.5
+ }
+}

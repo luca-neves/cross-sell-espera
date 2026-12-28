@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-sell na espera do pedido · estudo de caso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none !important}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f8;color:#1c2329;font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.n,.valor,dd,.funil-num,.barra-valor,.eixo,.matriz b,.consort b,.decisao-caixa b{font-variant-numeric:tabular-nums lining-nums}
+.pagina{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;max-width:1760px;margin:0 auto;padding:0 32px}
+.indice{position:sticky;top:0;align-self:start;padding:36px 0;display:flex;flex-direction:column;gap:2px}
+.indice a{color:#4a555d;text-decoration:none;padding:6px 8px;border-left:2px solid transparent;font-size:14px}
+.indice a span{font-variant-numeric:tabular-nums;color:#8a949a;margin-right:10px}
+.indice a:hover,.indice a:focus-visible{border-left-color:#1b6a9c;color:#1c2329;outline:none}
+main{min-width:0;padding-bottom:64px}
+.capa{padding:44px 0 28px;border-bottom:1px solid #1c2329}
+.sobretitulo{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#4a555d}
+h1{font-size:40px;line-height:1.15;font-weight:600;margin:0 0 14px;max-width:24ch}
+.linha-fina{font-size:18px;max-width:80ch;margin:0 0 28px;color:#2d363d}
+.destaques{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 18px}
+.destaques>div{padding:4px 20px 4px 0;border-left:1px solid #dde1e3;padding-left:18px}
+.destaques>div:first-child{border-left:0;padding-left:0}
+.destaques dd{margin:2px 0 4px;font-size:40px;font-weight:600;color:#1b6a9c;letter-spacing:-.01em}
+.destaques dt{font-size:14px;color:#2d363d;order:2}
+.destaques>div{display:flex;flex-direction:column}
+.destaques>div dd{order:1}
+.destaques>div p{order:3;margin:2px 0 0;font-size:13px;color:#5b666e}
+.fonte{font-size:13px;color:#5b666e;margin:8px 0 0}
+section{padding:36px 0 8px;border-bottom:1px solid #dde1e3}
+.sec-topo{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.sec-num{font-size:15px;font-weight:600;color:#1b6a9c}
+h2{font-size:26px;font-weight:600;margin:0;line-height:1.2}
+.leitor{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5b666e;border:1px solid #c9cfd2;padding:1px 8px;border-radius:3px}
+h3{font-size:16px;font-weight:600;margin:6px 0 12px}
+.duas{display:grid;grid-template-columns:var(--colunas,minmax(0,1fr) minmax(0,1fr));gap:48px;margin-bottom:24px}
+.duas>*{--colunas:initial;min-width:0}
+.nota{font-size:14px;color:#3b454c;max-width:78ch}
+.nota.premissa{border-left:3px solid #b4462f;padding-left:10px}
+.intro{max-width:90ch;font-size:16px;margin-top:0}
+.decisoes{margin:0;padding-left:22px;max-width:110ch;display:grid;gap:12px}
+.decisoes li{padding-left:6px}
+.decisoes strong{font-weight:600}
+.funil{display:grid;gap:10px;margin-bottom:12px}
+.funil-linha{display:grid;grid-template-columns:minmax(0,15em) minmax(80px,1fr) 7.5em 9.5em;gap:12px;align-items:center;font-size:14px}
+.funil-barra{height:14px;background:#eceff0;border-radius:2px;overflow:hidden}
+.funil-barra span{display:block;height:100%;width:calc(var(--v)*100%);background:#1b6a9c;border-radius:0 4px 4px 0;min-width:3px}
+.funil-num{text-align:right}.funil-taxa{color:#4a555d}
+.tabela{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:8px}
+.tabela th{font-weight:500;text-align:left;color:#4a555d;border-bottom:1px solid #1c2329;padding:6px 10px 6px 0;vertical-align:bottom}
+.tabela td{border-bottom:1px solid #dde1e3;padding:7px 10px 7px 0;vertical-align:top}
+.tabela .n{text-align:right}
+.tabela tr.destaque td{background:#e8f0f6;font-weight:500}
+.idx{padding:0 4px}
+.idx.alto{background:#e8f0f6;color:#14527a;border-radius:3px;font-weight:500}
+.matriz{border-collapse:separate;border-spacing:4px;width:100%;font-size:14px}
+.matriz caption{caption-side:bottom;text-align:left;font-size:13px;color:#4a555d;padding-top:8px}
+.matriz th{font-weight:500;color:#4a555d;text-align:left;padding:4px;font-size:13px}
+.matriz td{padding:10px;background:color-mix(in oklab,#1b6a9c calc(var(--i)*36%),#f1f3f4);border-radius:3px;vertical-align:top;color:#1c2329}
+.matriz td b{display:block;font-weight:600;font-size:18px}
+.matriz td small{display:block;font-size:12px;line-height:1.35;margin-top:2px}
+.matriz td.elegivel{outline:2px solid #1c2329;outline-offset:-2px}
+.matriz td.vazio{background:#f1f3f4;color:#8a949a}
+.pares{display:grid;gap:18px;margin-bottom:12px}
+.par-rotulo{font-size:14px;margin-bottom:6px}
+.barra-linha{display:grid;grid-template-columns:minmax(60px,1fr) 4.5em 14em;gap:10px;align-items:center;font-size:13px;margin-bottom:4px}
+.barra{display:block;height:14px;width:calc(var(--v)*100%);background:var(--c);border-radius:0 4px 4px 0;min-width:3px}
+.barra-valor{text-align:right}.serie{color:#4a555d}
+.hipotese{font-size:16px;margin-top:0;border-left:3px solid #1b6a9c;padding-left:12px}
+.ficha{display:grid;grid-template-columns:7.5em 1fr;gap:8px 14px;font-size:14px;margin:0}
+.ficha dt{color:#4a555d}.ficha dd{margin:0;font-family:'IBM Plex Sans',sans-serif}
+.consort{display:grid;gap:10px;margin-bottom:8px;font-size:14px}
+.consort .caixa{border:1px solid #1c2329;padding:10px 12px;background:#fff}
+.consort .caixa small{display:block;color:#4a555d;font-size:12px}
+.consort .meio-c{background:#f1f3f4;border-style:dashed}
+.consort .braços{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.consort .braços b{display:block;font-weight:600;font-size:19px}
+.decisao-caixa{border:1px solid #1c2329;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;background:#fff;max-width:640px}
+.decisao-caixa span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#4a555d;grid-column:1/-1}
+.decisao-caixa b{font-size:24px;font-weight:600;color:#1b6a9c}
+.decisao-caixa p{margin:0;font-size:14px}
+.grafico{max-width:100%;height:auto;display:block;margin-bottom:6px}
+.grafico .eixo{font-size:11px;fill:#5b666e}
+.grafico .rotulo{font-size:13px;fill:#1c2329;font-family:'IBM Plex Sans',sans-serif}
+.grafico .grupo{font-size:12px;fill:#5b666e;font-family:'IBM Plex Sans',sans-serif}
+.grafico .rotulo-g{font-size:12px;fill:#1c2329;font-family:'IBM Plex Sans',sans-serif;font-weight:500}
+.grafico .rotulo-c{font-size:12px;fill:#5b666e;font-family:'IBM Plex Sans',sans-serif}
+.grafico .valor{font-size:12px;fill:#1c2329;font-family:'IBM Plex Sans',sans-serif}
+.regras code{white-space:nowrap}
+.escala{padding-left:20px;font-size:14px;display:grid;gap:4px}
+.cheia{margin-bottom:24px}
+.cheia .nota{max-width:120ch}
+.codigo{white-space:pre-wrap;overflow-wrap:anywhere;background:#1c2329;color:#e9edef;padding:14px 16px;font-size:13px;line-height:1.5;overflow-x:auto;border-radius:3px;margin:0 0 12px}
+.limites{padding-left:20px;font-size:14px;display:grid;gap:6px;max-width:78ch}
+footer{font-size:13px;color:#5b666e;padding-top:20px}
+a:focus-visible{outline:2px solid #1b6a9c;outline-offset:2px}
+@media (max-width:1100px){
+  .pagina{grid-template-columns:1fr;gap:0;padding:0 18px}
+  .indice{position:static;flex-direction:row;flex-wrap:wrap;padding:16px 0 0;gap:4px 10px}
+  .indice a{padding:8px 4px;min-height:44px;display:inline-flex;align-items:center}
+  .duas{grid-template-columns:minmax(0,1fr);gap:24px}
+  .destaques{grid-template-columns:1fr 1fr;gap:18px 0}
+  .destaques>div:nth-child(3){border-left:0;padding-left:0}
+  h1{font-size:30px}
+  .funil-linha{grid-template-columns:1fr 6.5em;row-gap:4px}
+  .funil-linha .funil-barra{grid-column:1/-1;grid-row:2}
+  .funil-linha .funil-taxa{grid-column:1/-1}
+  .barra-linha{grid-template-columns:minmax(40px,1fr) 4em;}
+  .barra-linha .serie{grid-column:1/-1;margin-top:-4px}
+  .tabela{display:block;overflow-x:auto}
+  .consort .braços{grid-template-columns:1fr}
+}
+@media (min-width:1700px) and (min-height:900px){.pagina{zoom:1.1}}
+</style>
+<!--DIREÇÃO
+Assunto e leitor: estudo de caso de growth (cross-sell na jornada de espera) lido por gestor de growth,
+  PM e analista; cada um procura a sua parte (decisão, regra, método).
+Regime: bancada de leitura (relatório), largura de PC, sem animação.
+Referência concreta: relatório de ensaio clínico randomizado no padrão CONSORT (fluxo de alocação) e o
+  forest plot das revisões Cochrane (estimativa + intervalo por subgrupo, linha do efeito geral).
+Paleta: papel #f7f8f8, tinta #1c2329, fio #dde1e3, série principal azul-aço #1b6a9c (validada no
+  validate_palette da dataviz), contexto cinza #a3abb0 (sempre com valor escrito), estado de atenção #b4462f.
+Tipografia: IBM Plex Sans (texto) + IBM Plex Mono (números e regra de código: o playbook É código).
+Ordem de leitura: números do topo → decisão → tese → oferta → desenho → leitura de teste real → home →
+  playbook → método. Cada seção diz para quem é.
+Recusado: cor de marca de app de delivery (o estudo não fala em nome de empresa), cartões iguais com
+  ícone, contador animado, gráfico de pizza.
+-->
+</head>
+<body><div class="pagina"><nav class="indice" aria-label="Seções"><a href="#decisao"><span>1</span>Recomendação</a><a href="#tese"><span>2</span>Tese</a><a href="#oferta"><span>3</span>Oferta</a><a href="#desenho"><span>4</span>Desenho do teste</a><a href="#leitura"><span>5</span>Leitura de teste real</a><a href="#home"><span>6</span>Home pós-pedido</a><a href="#playbook"><span>7</span>Playbook</a><a href="#metodo"><span>8</span>Método</a></nav><main><header class="capa">
+      <p class="sobretitulo">Estudo de caso · growth e experimentação · dados públicos reais</p>
+      <h1>Cross-sell na espera do pedido: da tese ao playbook</h1>
+      <p class="linha-fina">O cliente faz o pedido e, até ele chegar, existe uma janela em que ainda dá para incluir itens. Este estudo mede,
+      em 3,3 milhões de pedidos de mercado, quanto da demanda escapa dessa janela e volta num segundo pedido,
+      desenha o teste A/B que validaria a oferta e mostra a leitura completa de um experimento randomizado real.</p>
+      <dl class="destaques">
+        <div><dt>pedidos seguintes que chegam em até 1 dia</dt><dd>6,7%</dd>
+          <p>210.289 de 3.139.874</p></div>
+        <div><dt>dessas voltas trazem um corredor que o cliente já comprava</dt><dd>65%</dd>
+          <p>comprado 2 ou mais vezes antes: dava para oferecer</p></div>
+        <div><dt>dos pedidos concentram 74% dessa demanda</dt>
+          <dd>30%</dd><p>cliente semanal com 4+ pedidos: o critério de elegibilidade</p></div>
+        <div><dt>das voltas rápidas acertadas pela oferta personalizada</dt><dd>57%</dd>
+          <p>contra 42% oferecendo os mais vendidos</p></div>
+      </dl>
+      <p class="fonte">Fontes: Instacart Market Basket Analysis (2017, 206.209 clientes, 33,8 mi de itens) ·
+      Hillstrom/MineThatData E-Mail Challenge (2008, 64.000 clientes sorteados). Nenhum dado de empresa em que o autor trabalhou.</p>
+    </header><section id="decisao"><header class="sec-topo"><span class="sec-num">1</span>
+      <h2>O que este estudo recomenda</h2><span class="leitor">liderança</span></header>
+      <ol class="decisoes">
+        <li><strong>Há demanda escapando do pedido.</strong> 6,7% dos pedidos seguintes chegam em até 1 dia
+          (66.562 no mesmo dia). Em 65% dessas voltas há um corredor que o
+          cliente já tinha comprado 2+ vezes e que não estava no primeiro pedido: é um item previsível que gerou uma segunda entrega.</li>
+        <li><strong>Começar por quem concentra o problema.</strong> O cliente semanal com 4 ou mais pedidos é 30% dos
+          pedidos e 74%
+          das voltas rápidas previsíveis. Entre eles, 13,6% dos pedidos têm volta rápida.</li>
+        <li><strong>Oferecer o habitual que falta no carrinho, não o mais vendido.</strong> Os 3 corredores mais comprados pelo cliente e ausentes do
+          carrinho aparecem na volta rápida em 57% dos casos; os 3 mais vendidos da loja, em 42%.</li>
+        <li><strong>Testar antes de escalar, sorteando por cliente.</strong> Para ver uma queda de 10% na volta rápida são
+          22.193 pedidos por braço (já com CUPED), duração mínima de 14 dias.
+          Guardrails: atraso de entrega, cancelamento e contato com o suporte.</li>
+        <li><strong>Na leitura, olhar o efeito absoluto.</strong> No teste real analisado, o lift relativo por segmento variou de
+          +48% a +96%, mas o efeito absoluto ficou entre +6,9 p.p. e +9,0 p.p.
+          em todos. O modelo de uplift não achou um grupo melhor que outro: a decisão foi escalar para todos.</li>
+      </ol></section><section id="tese"><header class="sec-topo"><span class="sec-num">2</span>
+      <h2>A tese: a demanda que volta num segundo pedido</h2><span class="leitor">growth e produto</span></header>
+      <div class="duas" style="--colunas:minmax(0,1.15fr) minmax(0,1fr)">
+        <div><h3>Do pedido à volta rápida</h3><div class="funil"><div class="funil-linha"><span class="funil-rotulo">pedidos com um pedido seguinte</span>
+            <span class="funil-barra"><span style="--v:1.00000"></span></span>
+            <span class="funil-num">3.139.874</span><span class="funil-taxa"></span></div><div class="funil-linha"><span class="funil-rotulo">seguinte chega em até 1 dia (volta rápida)</span>
+            <span class="funil-barra"><span style="--v:0.06697"></span></span>
+            <span class="funil-num">210.289</span><span class="funil-taxa">6,7% do total</span></div><div class="funil-linha"><span class="funil-rotulo">volta traz corredor que não estava no 1º pedido</span>
+            <span class="funil-barra"><span style="--v:0.05655"></span></span>
+            <span class="funil-num">177.571</span><span class="funil-taxa">84,4% das voltas</span></div><div class="funil-linha"><span class="funil-rotulo">esse corredor já tinha sido comprado 2+ vezes</span>
+            <span class="funil-barra"><span style="--v:0.04369"></span></span>
+            <span class="funil-num">137.166</span><span class="funil-taxa">65,2% das voltas</span></div></div>
+          <p class="nota">Volta rápida = pedido seguinte do mesmo cliente com <code>days_since_prior_order ≤ 1</code>. Corredor (134 no catálogo) é o
+          nível da oferta: produto exato erra marca e tamanho; departamento (21) é largo demais. Em média a volta traz
+          3,0 corredores novos e 60% deles são previsíveis.</p>
+          <h3>Em que categoria o cliente mais esquece</h3>
+          <table class="tabela"><thead><tr><th>departamento</th><th class="n">fatia dos pedidos</th><th class="n">fatia do esquecido</th>
+            <th class="n">índice</th></tr></thead><tbody><tr><td>despensa</td><td class="n">6,9%</td><td class="n">7,7%</td>
+            <td class="n"><span class="idx alto">1,12</span></td></tr><tr><td>snacks</td><td class="n">9,5%</td><td class="n">10,4%</td>
+            <td class="n"><span class="idx alto">1,10</span></td></tr><tr><td>bebidas</td><td class="n">8,9%</td><td class="n">9,7%</td>
+            <td class="n"><span class="idx alto">1,09</span></td></tr><tr><td>laticínios e ovos</td><td class="n">18,3%</td><td class="n">19,7%</td>
+            <td class="n"><span class="idx ">1,08</span></td></tr><tr><td>padaria</td><td class="n">4,6%</td><td class="n">4,7%</td>
+            <td class="n"><span class="idx ">1,03</span></td></tr><tr><td>hortifrúti</td><td class="n">21,0%</td><td class="n">20,2%</td>
+            <td class="n"><span class="idx ">0,96</span></td></tr><tr><td>frios e rotisseria</td><td class="n">3,9%</td><td class="n">3,7%</td>
+            <td class="n"><span class="idx ">0,96</span></td></tr><tr><td>enlatados</td><td class="n">3,7%</td><td class="n">3,5%</td>
+            <td class="n"><span class="idx ">0,94</span></td></tr><tr><td>café da manhã</td><td class="n">2,5%</td><td class="n">2,3%</td>
+            <td class="n"><span class="idx ">0,93</span></td></tr><tr><td>casa e limpeza</td><td class="n">2,7%</td><td class="n">2,4%</td>
+            <td class="n"><span class="idx ">0,90</span></td></tr><tr><td>massas e secos</td><td class="n">3,2%</td><td class="n">2,8%</td>
+            <td class="n"><span class="idx ">0,85</span></td></tr><tr><td>carnes e peixes</td><td class="n">2,8%</td><td class="n">2,4%</td>
+            <td class="n"><span class="idx ">0,85</span></td></tr><tr><td>congelados</td><td class="n">7,3%</td><td class="n">6,1%</td>
+            <td class="n"><span class="idx ">0,84</span></td></tr><tr><td>higiene pessoal</td><td class="n">1,7%</td><td class="n">1,2%</td>
+            <td class="n"><span class="idx ">0,70</span></td></tr></tbody></table>
+          <p class="nota">Índice = fatia do esquecido previsível ÷ fatia de presença nos pedidos. Acima de 1, a categoria é esquecida mais do
+          que pesa na cesta. Bebida alcoólica tem o maior índice e fica fora da oferta automática (confirmação de idade na entrega).
+          Departamentos com menos de 1% dos pedidos não aparecem.</p></div>
+        <div><h3>Quem esquece: o 80/20 da elegibilidade</h3><table class="matriz"><caption>Pedidos com volta rápida previsível, por tempo de casa e ritmo do cliente até aquele pedido.
+        Contorno = elegível no playbook.</caption>
+        <thead><tr><th scope="col">pedidos até aqui</th><th scope="col">sem histórico</th><th scope="col">semanal (≤7 dias)</th><th scope="col">quinzenal (8–15)</th><th scope="col">mensal (16+)</th></tr></thead>
+        <tbody><tr><th scope="row">1–3 pedidos</th><td class="" style="--i:0.000">
+                <b>0,0%</b><small>6,6% dos pedidos ·
+                0,0% da demanda</small></td><td class="" style="--i:0.041">
+                <b>0,6%</b><small>3,6% dos pedidos ·
+                0,5% da demanda</small></td><td class="" style="--i:0.021">
+                <b>0,3%</b><small>3,5% dos pedidos ·
+                0,2% da demanda</small></td><td class="" style="--i:0.013">
+                <b>0,2%</b><small>5,7% dos pedidos ·
+                0,2% da demanda</small></td></tr><tr><th scope="row">4–10 pedidos</th><td class="vazio">—</td><td class="elegivel" style="--i:0.363">
+                <b>5,1%</b><small>6,2% dos pedidos ·
+                7,3% da demanda</small></td><td class="" style="--i:0.125">
+                <b>1,8%</b><small>12,3% dos pedidos ·
+                5,0% da demanda</small></td><td class="" style="--i:0.064">
+                <b>0,9%</b><small>11,0% dos pedidos ·
+                2,3% da demanda</small></td></tr><tr><th scope="row">11–30 pedidos</th><td class="vazio">—</td><td class="elegivel" style="--i:0.640">
+                <b>9,1%</b><small>10,3% dos pedidos ·
+                21,4% da demanda</small></td><td class="" style="--i:0.207">
+                <b>2,9%</b><small>19,8% dos pedidos ·
+                13,3% da demanda</small></td><td class="" style="--i:0.103">
+                <b>1,5%</b><small>3,3% dos pedidos ·
+                1,1% da demanda</small></td></tr><tr><th scope="row">31+ pedidos</th><td class="vazio">—</td><td class="elegivel" style="--i:1.000">
+                <b>14,2%</b><small>13,8% dos pedidos ·
+                44,9% da demanda</small></td><td class="" style="--i:0.296">
+                <b>4,2%</b><small>3,9% dos pedidos ·
+                3,8% da demanda</small></td><td class="vazio">—</td></tr></tbody></table>
+          <p class="nota">Segmento calculado só com o que se sabia até o pedido (sem olhar o futuro). Ritmo = dias acumulados ÷ pedidos anteriores.
+          O cliente com 1 a 3 pedidos quase não tem volta previsível: falta histórico para prever o que ofertar.</p></div>
+      </div></section><section id="oferta"><header class="sec-topo"><span class="sec-num">3</span>
+      <h2>O que oferecer na espera</h2><span class="leitor">growth, produto e dados</span></header>
+      <div class="duas" style="--colunas:minmax(0,1fr) minmax(0,1fr)">
+        <div><h3>Backtest nas 129.143 voltas rápidas dos clientes elegíveis</h3>
+          <div class="pares"><div class="par"><div class="par-rotulo">a volta traz ao menos 1 dos 3 corredores ofertados</div>
+          <div class="barra-linha"><span class="barra" style="--v:0.5741;--c:#1b6a9c"></span><span class="barra-valor">57,4%</span><span class="serie">habitual fora do carrinho</span></div>
+          <div class="barra-linha"><span class="barra" style="--v:0.4152;--c:#a3abb0"></span><span class="barra-valor">41,5%</span><span class="serie">mais vendidos fora do carrinho</span></div></div><div class="par"><div class="par-rotulo">corredores ofertados que estavam na volta (precisão)</div>
+          <div class="barra-linha"><span class="barra" style="--v:0.2863;--c:#1b6a9c"></span><span class="barra-valor">28,6%</span><span class="serie">habitual fora do carrinho</span></div>
+          <div class="barra-linha"><span class="barra" style="--v:0.1870;--c:#a3abb0"></span><span class="barra-valor">18,7%</span><span class="serie">mais vendidos fora do carrinho</span></div></div><div class="par"><div class="par-rotulo">corredores novos da volta cobertos pela oferta</div>
+          <div class="barra-linha"><span class="barra" style="--v:0.2659;--c:#1b6a9c"></span><span class="barra-valor">26,6%</span><span class="serie">habitual fora do carrinho</span></div>
+          <div class="barra-linha"><span class="barra" style="--v:0.1755;--c:#a3abb0"></span><span class="barra-valor">17,5%</span><span class="serie">mais vendidos fora do carrinho</span></div></div></div>
+          <p class="nota">No pedido k, a oferta personalizada lista os 3 corredores que o cliente mais comprou antes (desempate: o mais recente)
+          e que não estão no carrinho. A linha de base lista os 3 mais vendidos da loja fora do carrinho. Acerto = o corredor aparece no
+          pedido de volta. A mesma regra roda em Python no motor do playbook, e um teste confere que as duas dão a mesma lista em 3 mil pedidos reais.</p></div>
+        <div><h3>Onde está o volume: 43 de 134 corredores fazem 80%</h3>
+          <table class="tabela"><thead><tr><th>corredor</th><th>departamento</th><th class="n">voltas com esse esquecido</th><th class="n">acumulado</th></tr></thead>
+          <tbody><tr><td>frutas</td><td>hortifrúti</td><td class="n">24.341</td><td class="n">6%</td></tr><tr><td>legumes e verduras</td><td>hortifrúti</td><td class="n">21.476</td><td class="n">12%</td></tr><tr><td>frutas e legumes embalados</td><td>hortifrúti</td><td class="n">20.765</td><td class="n">17%</td></tr><tr><td>leite</td><td>laticínios e ovos</td><td class="n">14.316</td><td class="n">21%</td></tr><tr><td>queijos embalados</td><td>laticínios e ovos</td><td class="n">13.399</td><td class="n">25%</td></tr><tr><td>iogurte</td><td>laticínios e ovos</td><td class="n">13.092</td><td class="n">28%</td></tr><tr><td>água e água com gás</td><td>bebidas</td><td class="n">10.937</td><td class="n">31%</td></tr><tr><td>bebidas vegetais e sem lactose</td><td>laticínios e ovos</td><td class="n">10.349</td><td class="n">33%</td></tr><tr><td>salgadinhos</td><td>snacks</td><td class="n">9.734</td><td class="n">36%</td></tr><tr><td>pães</td><td>padaria</td><td class="n">9.675</td><td class="n">39%</td></tr></tbody></table>
+          <p class="nota">Esquecido previsível contado por volta rápida. Hortifrúti e laticínios lideram em volume porque estão em quase toda cesta;
+          por isso o índice da seção 2 compara com a presença.</p></div>
+      </div></section><section id="desenho"><header class="sec-topo"><span class="sec-num">4</span>
+      <h2>O teste A/B da espera</h2><span class="leitor">growth, produto e dados</span></header>
+      <div class="duas" style="--colunas:minmax(0,1fr) minmax(0,1fr)">
+        <div><h3>Hipótese</h3><p class="hipotese">Se mostrarmos na tela de acompanhamento, ao cliente semanal com histórico, os 3 corredores que ele mais compra e que não estão no carrinho, com &quot;adicionar ao pedido&quot; sem nova taxa de entrega, então mais itens entram no primeiro pedido e menos clientes precisam de um segundo pedido no mesmo dia ou no dia seguinte.
+</p></div>
+          <div><h3>Ficha do teste</h3><dl class="ficha">
+            <dt>unidade</dt><dd>cliente: Sortear por pedido deixaria o mesmo cliente ver e não ver a oferta; o efeito vaza entre pedidos.</dd>
+            <dt>primária</dt><dd>Cliente com novo pedido em até 1 dia (queremos que caia: a demanda entrou no primeiro). Linha de base entre elegíveis: <b>13,6%</b>.</dd>
+            <dt>secundárias</dt><dd>itens por pedido original; itens em 24h por cliente (soma dos dois pedidos: separa antecipação de demanda nova)</dd>
+            <dt>guardrails</dt><dd>atraso de entrega (incluir item mexe na separação); cancelamento; contato com suporte</dd>
+            <dt>decisão</dt><dd>SRM falhou -&gt; invalidar. Guardrail pior e significativo -&gt; encerrar. Primária melhor e significativa -&gt; escalar. Primária pior e significativa -&gt; encerrar. IC inteiro abaixo do MDE -&gt; encerrar. Senão -&gt; iterar.
+</dd>
+          </dl></div>
+      </div>
+      <div class="cheia"><h3>Quantos pedidos e quantos dias</h3>
+          <table class="tabela"><thead><tr><th class="n">queda mínima detectável</th><th class="n">em p.p.</th><th class="n">pedidos/braço se independentes</th>
+            <th class="n">sorteio por cliente</th><th class="n">com CUPED</th>
+            <th class="n">dias com 5.000/dia</th><th class="n">dias com 20.000/dia</th><th class="n">dias com 100.000/dia</th></tr></thead><tbody><tr class=""><td class="n">5%</td><td class="n">−0,68 p.p.</td>
+            <td class="n">39.159</td><td class="n">100.717</td>
+            <td class="n">90.774</td>
+            <td class="n">42</td><td class="n">14</td><td class="n">7</td></tr><tr class="destaque"><td class="n">10%</td><td class="n">−1,36 p.p.</td>
+            <td class="n">9.574</td><td class="n">24.624</td>
+            <td class="n">22.193</td>
+            <td class="n">14</td><td class="n">7</td><td class="n">7</td></tr><tr class=""><td class="n">15%</td><td class="n">−2,03 p.p.</td>
+            <td class="n">4.157</td><td class="n">10.691</td>
+            <td class="n">9.635</td>
+            <td class="n">7</td><td class="n">7</td><td class="n">7</td></tr><tr class=""><td class="n">20%</td><td class="n">−2,71 p.p.</td>
+            <td class="n">2.282</td><td class="n">5.869</td>
+            <td class="n">5.289</td>
+            <td class="n">7</td><td class="n">7</td><td class="n">7</td></tr></tbody></table>
+          <p class="nota premissa">Premissa: o tráfego de pedidos elegíveis por dia não vem do dado; as três colunas de dias são cenários.
+          Duração arredondada para semanas cheias e nunca abaixo de 7 dias (a compra tem ciclo semanal).</p>
+          <p class="nota"><b>Por que o sorteio por cliente custa 2,57× a amostra.</b> Numa janela de 14 dias o cliente
+          elegível faz 2,66 pedidos, e quem mais volta rápido é quem mais faz pedidos: os pedidos do mesmo cliente não
+          são independentes. O fator foi medido no Instacart pelo método delta e conferido por bootstrap de clientes (diferença menor que 1%).
+          <b>CUPED</b> com a taxa de volta rápida do próprio cliente antes do teste remove 9,9% da variância
+          (correlação 0,31), medido por pedido.</p></div></section><section id="leitura"><header class="sec-topo"><span class="sec-num">5</span>
+      <h2>Lendo um teste A/B real, do sorteio à decisão</h2><span class="leitor">dados e growth</span></header>
+      <p class="intro">Ainda não há dado público de um teste de cross-sell na espera. Para mostrar a leitura inteira com um experimento de verdade, a
+      mesma rotina do playbook roda sobre o Hillstrom: um varejo sorteou 64.000 clientes entre um e-mail da linha masculina, um da
+      linha feminina e nenhum e-mail, e mediu visita, compra e gasto nas duas semanas seguintes.</p>
+      <div class="duas" style="--colunas:minmax(0,1fr) minmax(0,1.3fr)">
+        <div><h3>Validade: o sorteio saiu como planejado?</h3><div class="consort"><div class="caixa topo-c">64.000 clientes que compraram nos últimos 12 meses
+        <small>0 linhas rejeitadas na validação</small></div>
+      <div class="caixa meio-c">sorteio em 3 braços de ⅓ · SRM qui² p = 0,90 · maior diferença padronizada entre braços 0,014</div>
+      <div class="braços"><div class="caixa">e-mail linha masculina<b>21.307</b></div><div class="caixa">e-mail linha feminina<b>21.387</b></div><div class="caixa">sem e-mail (controle)<b>21.306</b></div></div></div>
+          <p class="nota">SRM: qui² contra ⅓ por braço, alarme só abaixo de p = 0,001. Equilíbrio: diferença padronizada de cada variável de antes
+          do teste (recência, gasto, canal, região, cliente novo) entre cada braço e o controle; acima de 0,1 o grupo estaria desequilibrado.</p></div>
+        <div><h3>Efeito nos dois braços</h3>
+          <table class="tabela"><thead><tr><th>e-mail</th><th>métrica</th><th class="n">controle</th><th class="n">tratado</th><th class="n">lift</th>
+            <th class="n">IC 95% do lift</th><th class="n">p (Holm)</th></tr></thead><tbody><tr><td>masculina</td><td>visitou o site em 2 semanas</td><td class="n">10,62%</td><td class="n">18,28%</td>
+                <td class="n">+72%</td><td class="n">+64% a +81%</td>
+                <td class="n">&lt; 0,001</td></tr><tr><td>masculina</td><td>comprou</td><td class="n">0,57%</td><td class="n">1,25%</td>
+                <td class="n">+119%</td><td class="n">+77% a +171%</td>
+                <td class="n">&lt; 0,001</td></tr><tr><td>masculina</td><td>gasto por cliente (US$)</td><td class="n">0,65</td><td class="n">1,42</td>
+                <td class="n">+118%</td><td class="n">+54% a +181%</td>
+                <td class="n">&lt; 0,001</td></tr><tr><td>feminina</td><td>visitou o site em 2 semanas</td><td class="n">10,62%</td><td class="n">15,14%</td>
+                <td class="n">+43%</td><td class="n">+36% a +50%</td>
+                <td class="n">&lt; 0,001</td></tr><tr><td>feminina</td><td>comprou</td><td class="n">0,57%</td><td class="n">0,88%</td>
+                <td class="n">+54%</td><td class="n">+23% a +94%</td>
+                <td class="n">&lt; 0,001</td></tr><tr><td>feminina</td><td>gasto por cliente (US$)</td><td class="n">0,65</td><td class="n">1,08</td>
+                <td class="n">+65%</td><td class="n">+15% a +115%</td>
+                <td class="n">0,001</td></tr></tbody></table>
+          <p class="nota">Proporções: z com variância combinada e IC de Wald; lift relativo com IC pelo método delta. Gasto: Welch. Holm corrige
+          os dois braços contra o mesmo controle. CUPAC (CUPED com a previsão de um modelo feita só com variáveis de antes do teste) reduziu a
+          variância da visita em 2,4%: o histórico deste varejo explica pouco a visita, e o ganho foi
+          reportado como saiu.</p>
+          <div class="decisao-caixa"><span>decisão pela regra do playbook</span><b>escalar</b><p>efeito positivo e significativo na métrica primária; guardrails
+          (compra e gasto) também subiram.</p></div></div>
+      </div>
+      <div class="duas" style="--colunas:minmax(0,1.2fr) minmax(0,1fr)">
+        <div><h3>Para quem funciona: efeito absoluto por subgrupo (e-mail masculino)</h3><svg class="grafico" viewBox="0 0 640 560" width="640" height="560" role="img" aria-label="Efeito absoluto do e-mail na visita por subgrupo, com intervalo de 95%"><line x1="230.0" x2="230.0" y1="26" y2="520" stroke="#dde1e3" /><text x="230.0" y="538" class="eixo" text-anchor="middle">0</text><line x1="279.2" x2="279.2" y1="26" y2="520" stroke="#dde1e3" /><text x="279.2" y="538" class="eixo" text-anchor="middle">2</text><line x1="328.3" x2="328.3" y1="26" y2="520" stroke="#dde1e3" /><text x="328.3" y="538" class="eixo" text-anchor="middle">4</text><line x1="377.5" x2="377.5" y1="26" y2="520" stroke="#dde1e3" /><text x="377.5" y="538" class="eixo" text-anchor="middle">6</text><line x1="426.7" x2="426.7" y1="26" y2="520" stroke="#dde1e3" /><text x="426.7" y="538" class="eixo" text-anchor="middle">8</text><line x1="475.8" x2="475.8" y1="26" y2="520" stroke="#dde1e3" /><text x="475.8" y="538" class="eixo" text-anchor="middle">10</text><line x1="418.3" x2="418.3" y1="20" y2="520" stroke="#1c2329" stroke-dasharray="4 4" /><text x="424.3" y="16" class="rotulo-g">geral +7,7 p.p.</text><text x="524" y="16" class="rotulo-g">lift relativo</text><text x="0" y="53.0" class="grupo">linha masculina</text><text x="218" y="53.0" class="rotulo" text-anchor="end">já comprou</text><g><title>linha masculina · já comprou: +8,2 p.p. (IC +7,2 p.p. a +9,1 p.p.), lift +71%, n = 23.526</title><line x1="407.9" x2="453.1" y1="49.0" y2="49.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="425.5" y="44.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="407.9" y="37.0" width="45.2" height="24" fill="transparent" /></g><text x="524" y="53.0" class="valor">+71%</text><text x="218" y="83.0" class="rotulo" text-anchor="end">nunca comprou</text><g><title>linha masculina · nunca comprou: +7,1 p.p. (IC +6,1 p.p. a +8,0 p.p.), lift +74%, n = 19.087</title><line x1="380.1" x2="426.9" y1="79.0" y2="79.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="398.5" y="74.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="380.1" y="67.0" width="46.8" height="24" fill="transparent" /></g><text x="524" y="83.0" class="valor">+74%</text><text x="0" y="113.0" class="grupo">gasto no último ano</text><text x="218" y="113.0" class="rotulo" text-anchor="end">até $100</text><g><title>gasto no último ano · até $100: +6,9 p.p. (IC +5,8 p.p. a +7,9 p.p.), lift +81%, n = 15.336</title><line x1="373.5" x2="423.6" y1="109.0" y2="109.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="393.5" y="104.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="373.5" y="97.0" width="50.1" height="24" fill="transparent" /></g><text x="524" y="113.0" class="valor">+81%</text><text x="218" y="143.0" class="rotulo" text-anchor="end">$100–350</text><g><title>gasto no último ano · $100–350: +7,7 p.p. (IC +6,6 p.p. a +8,7 p.p.), lift +72%, n = 17.661</title><line x1="392.9" x2="443.7" y1="139.0" y2="139.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="413.3" y="134.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="392.9" y="127.0" width="50.9" height="24" fill="transparent" /></g><text x="524" y="143.0" class="valor">+72%</text><text x="218" y="173.0" class="rotulo" text-anchor="end">$350+</text><g><title>gasto no último ano · $350+: +9,0 p.p. (IC +7,5 p.p. a +10,5 p.p.), lift +65%, n = 9.616</title><line x1="413.7" x2="489.3" y1="169.0" y2="169.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="446.5" y="164.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="413.7" y="157.0" width="75.5" height="24" fill="transparent" /></g><text x="524" y="173.0" class="valor">+65%</text><text x="0" y="203.0" class="grupo">última compra</text><text x="218" y="203.0" class="rotulo" text-anchor="end">1–3 meses</text><g><title>última compra · 1–3 meses: +8,5 p.p. (IC +7,3 p.p. a +9,7 p.p.), lift +62%, n = 14.907</title><line x1="408.8" x2="469.1" y1="199.0" y2="199.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="433.9" y="194.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="408.8" y="187.0" width="60.3" height="24" fill="transparent" /></g><text x="524" y="203.0" class="valor">+62%</text><text x="218" y="233.0" class="rotulo" text-anchor="end">4–6 meses</text><g><title>última compra · 4–6 meses: +7,6 p.p. (IC +6,1 p.p. a +9,0 p.p.), lift +71%, n = 9.439</title><line x1="381.0" x2="450.2" y1="229.0" y2="229.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="410.6" y="224.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="381.0" y="217.0" width="69.2" height="24" fill="transparent" /></g><text x="524" y="233.0" class="valor">+71%</text><text x="218" y="263.0" class="rotulo" text-anchor="end">7–12 meses</text><g><title>última compra · 7–12 meses: +7,0 p.p. (IC +6,1 p.p. a +8,0 p.p.), lift +87%, n = 18.267</title><line x1="380.3" x2="425.7" y1="259.0" y2="259.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="398.0" y="254.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="380.3" y="247.0" width="45.3" height="24" fill="transparent" /></g><text x="524" y="263.0" class="valor">+87%</text><text x="0" y="293.0" class="grupo">tempo de cliente</text><text x="218" y="293.0" class="rotulo" text-anchor="end">antigo</text><g><title>tempo de cliente · antigo: +7,8 p.p. (IC +6,8 p.p. a +8,8 p.p.), lift +58%, n = 21.232</title><line x1="396.5" x2="446.2" y1="289.0" y2="289.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="416.3" y="284.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="396.5" y="277.0" width="49.7" height="24" fill="transparent" /></g><text x="524" y="293.0" class="valor">+58%</text><text x="218" y="323.0" class="rotulo" text-anchor="end">novo (12 meses)</text><g><title>tempo de cliente · novo (12 meses): +7,5 p.p. (IC +6,7 p.p. a +8,4 p.p.), lift +96%, n = 21.381</title><line x1="394.1" x2="436.1" y1="319.0" y2="319.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="410.1" y="314.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="394.1" y="307.0" width="42.0" height="24" fill="transparent" /></g><text x="524" y="323.0" class="valor">+96%</text><text x="0" y="353.0" class="grupo">canal</text><text x="218" y="353.0" class="rotulo" text-anchor="end">multicanal</text><g><title>canal · multicanal: +8,3 p.p. (IC +6,3 p.p. a +10,3 p.p.), lift +65%, n = 5.183</title><line x1="383.9" x2="483.9" y1="349.0" y2="349.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="428.9" y="344.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="383.9" y="337.0" width="100.0" height="24" fill="transparent" /></g><text x="524" y="353.0" class="valor">+65%</text><text x="218" y="383.0" class="rotulo" text-anchor="end">telefone</text><g><title>canal · telefone: +7,6 p.p. (IC +6,6 p.p. a +8,5 p.p.), lift +87%, n = 18.567</title><line x1="392.6" x2="439.1" y1="379.0" y2="379.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="410.9" y="374.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="392.6" y="367.0" width="46.5" height="24" fill="transparent" /></g><text x="524" y="383.0" class="valor">+87%</text><text x="218" y="413.0" class="rotulo" text-anchor="end">site</text><g><title>canal · site: +7,6 p.p. (IC +6,5 p.p. a +8,6 p.p.), lift +64%, n = 18.863</title><line x1="390.4" x2="441.1" y1="409.0" y2="409.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="410.8" y="404.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="390.4" y="397.0" width="50.7" height="24" fill="transparent" /></g><text x="524" y="413.0" class="valor">+64%</text><text x="0" y="443.0" class="grupo">região</text><text x="218" y="443.0" class="rotulo" text-anchor="end">rural</text><g><title>região · rural: +7,3 p.p. (IC +5,4 p.p. a +9,3 p.p.), lift +48%, n = 6.382</title><line x1="363.4" x2="457.5" y1="439.0" y2="439.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="405.4" y="434.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="363.4" y="427.0" width="94.2" height="24" fill="transparent" /></g><text x="524" y="443.0" class="valor">+48%</text><text x="218" y="473.0" class="rotulo" text-anchor="end">subúrbio</text><g><title>região · subúrbio: +7,4 p.p. (IC +6,5 p.p. a +8,4 p.p.), lift +75%, n = 19.126</title><line x1="389.0" x2="436.5" y1="469.0" y2="469.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="407.7" y="464.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="389.0" y="457.0" width="47.6" height="24" fill="transparent" /></g><text x="524" y="473.0" class="valor">+75%</text><text x="218" y="503.0" class="rotulo" text-anchor="end">urbana</text><g><title>região · urbana: +8,0 p.p. (IC +6,9 p.p. a +9,0 p.p.), lift +82%, n = 17.105</title><line x1="400.7" x2="450.9" y1="499.0" y2="499.0" stroke="#1b6a9c" stroke-width="2" stroke-linecap="round" /><rect x="420.8" y="494.0" width="10" height="10" fill="#1b6a9c" stroke="#fff" stroke-width="2" /><rect x="400.7" y="487.0" width="50.3" height="24" fill="transparent" /></g><text x="524" y="503.0" class="valor">+82%</text><text x="370.0" y="556" class="eixo" text-anchor="middle">efeito na taxa de visita (p.p.)</text></svg>
+          <p class="nota">Os intervalos se sobrepõem e ficam em volta do efeito geral. O lift relativo, à direita, parece dizer que o cliente novo
+          responde muito mais (+96%), mas é
+          só a base menor: em pontos percentuais o ganho é o mesmo. Segmentar pelo lift relativo levaria a priorizar o grupo errado.
+          Benjamini-Hochberg nos 16 recortes.</p></div>
+        <div><h3>Modelo de uplift: existe um grupo melhor para tratar?</h3><svg class="grafico" viewBox="0 0 560 300" width="560" height="300" role="img" aria-label="Curva Qini do modelo de uplift contra o sorteio aleatório"><line x1="52" x2="450" y1="260.0" y2="260.0" stroke="#dde1e3" /><text x="44" y="264.0" class="eixo" text-anchor="end">0</text><line x1="52" x2="450" y1="215.5" y2="215.5" stroke="#dde1e3" /><text x="44" y="219.5" class="eixo" text-anchor="end">100</text><line x1="52" x2="450" y1="170.9" y2="170.9" stroke="#dde1e3" /><text x="44" y="174.9" class="eixo" text-anchor="end">200</text><line x1="52" x2="450" y1="126.4" y2="126.4" stroke="#dde1e3" /><text x="44" y="130.4" class="eixo" text-anchor="end">300</text><line x1="52" x2="450" y1="81.9" y2="81.9" stroke="#dde1e3" /><text x="44" y="85.9" class="eixo" text-anchor="end">400</text><line x1="52" x2="450" y1="37.4" y2="37.4" stroke="#dde1e3" /><text x="44" y="41.4" class="eixo" text-anchor="end">500</text><text x="52.0" y="278" class="eixo" text-anchor="middle">0%</text><text x="151.5" y="278" class="eixo" text-anchor="middle">25%</text><text x="251.0" y="278" class="eixo" text-anchor="middle">50%</text><text x="350.5" y="278" class="eixo" text-anchor="middle">75%</text><text x="450.0" y="278" class="eixo" text-anchor="middle">100%</text><line x1="52" y1="260.0" x2="450.0" y2="41.8" stroke="#a3abb0" stroke-width="2" stroke-dasharray="6 5" /><polyline points="52.0,260.0 71.9,253.0 91.8,239.4 111.7,230.9 131.6,219.2 151.5,219.7 171.4,201.2 191.3,189.2 211.2,172.2 231.1,165.2 251.0,150.4 270.9,143.7 290.8,132.2 310.7,126.4 330.6,114.8 350.5,103.0 370.4,90.3 390.3,82.4 410.2,77.0 430.1,59.7 450.0,41.8" fill="none" stroke="#1b6a9c" stroke-width="2" stroke-linejoin="round" /><circle cx="71.9" cy="253.0" r="6" fill="transparent"><title>tratando 5% com maior uplift previsto: 16 visitas incrementais</title></circle><circle cx="91.8" cy="239.4" r="6" fill="transparent"><title>tratando 10% com maior uplift previsto: 46 visitas incrementais</title></circle><circle cx="111.7" cy="230.9" r="6" fill="transparent"><title>tratando 15% com maior uplift previsto: 65 visitas incrementais</title></circle><circle cx="131.6" cy="219.2" r="6" fill="transparent"><title>tratando 20% com maior uplift previsto: 92 visitas incrementais</title></circle><circle cx="151.5" cy="219.7" r="6" fill="transparent"><title>tratando 25% com maior uplift previsto: 91 visitas incrementais</title></circle><circle cx="171.4" cy="201.2" r="6" fill="transparent"><title>tratando 30% com maior uplift previsto: 132 visitas incrementais</title></circle><circle cx="191.3" cy="189.2" r="6" fill="transparent"><title>tratando 35% com maior uplift previsto: 159 visitas incrementais</title></circle><circle cx="211.2" cy="172.2" r="6" fill="transparent"><title>tratando 40% com maior uplift previsto: 197 visitas incrementais</title></circle><circle cx="231.1" cy="165.2" r="6" fill="transparent"><title>tratando 45% com maior uplift previsto: 213 visitas incrementais</title></circle><circle cx="251.0" cy="150.4" r="6" fill="transparent"><title>tratando 50% com maior uplift previsto: 246 visitas incrementais</title></circle><circle cx="270.9" cy="143.7" r="6" fill="transparent"><title>tratando 55% com maior uplift previsto: 261 visitas incrementais</title></circle><circle cx="290.8" cy="132.2" r="6" fill="transparent"><title>tratando 60% com maior uplift previsto: 287 visitas incrementais</title></circle><circle cx="310.7" cy="126.4" r="6" fill="transparent"><title>tratando 65% com maior uplift previsto: 300 visitas incrementais</title></circle><circle cx="330.6" cy="114.8" r="6" fill="transparent"><title>tratando 70% com maior uplift previsto: 326 visitas incrementais</title></circle><circle cx="350.5" cy="103.0" r="6" fill="transparent"><title>tratando 75% com maior uplift previsto: 353 visitas incrementais</title></circle><circle cx="370.4" cy="90.3" r="6" fill="transparent"><title>tratando 80% com maior uplift previsto: 381 visitas incrementais</title></circle><circle cx="390.3" cy="82.4" r="6" fill="transparent"><title>tratando 85% com maior uplift previsto: 399 visitas incrementais</title></circle><circle cx="410.2" cy="77.0" r="6" fill="transparent"><title>tratando 90% com maior uplift previsto: 411 visitas incrementais</title></circle><circle cx="430.1" cy="59.7" r="6" fill="transparent"><title>tratando 95% com maior uplift previsto: 450 visitas incrementais</title></circle><circle cx="450.0" cy="41.8" r="6" fill="transparent"><title>tratando 100% com maior uplift previsto: 490 visitas incrementais</title></circle><text x="458.0" y="35.8" class="valor">490 visitas</text><text x="458.0" y="51.8" class="rotulo-c">base inteira</text><text x="350.5" y="125.0" class="rotulo-g">modelo de uplift</text><text x="171.4" y="180.5" class="rotulo-c" text-anchor="end">tratar ao acaso</text><text x="251.0" y="138.4" class="rotulo-g" text-anchor="end">50%: 246</text><text x="251.0" y="296" class="eixo" text-anchor="middle">fração da base tratada, do maior ao menor uplift previsto</text></svg>
+          <p class="nota">T-learner (dois gradient boosting, tratado e controle) treinado em 17.045 clientes e avaliado em
+          12.784 que ele não viu. Coeficiente Qini -0,024: ordenar pelo uplift previsto não junta
+          mais visitas incrementais do que tratar ao acaso. Uma árvore rasa destilou o modelo em regras (12% da base: +9,3 p.p.; 25% da base: +8,8 p.p.; 63% da base: +6,9 p.p.), todas com o mesmo efeito dentro do erro.
+          Com efeito homogêneo e disparo barato, a elegibilidade deste tratamento é a base inteira.</p></div>
+      </div></section><section id="home"><header class="sec-topo"><span class="sec-num">6</span>
+      <h2>Home pós-pedido: quando lembrar de repor</h2><span class="leitor">growth e CRM</span></header>
+      <div class="duas" style="--colunas:minmax(0,1.2fr) minmax(0,1fr)">
+        <div><svg class="grafico" viewBox="0 0 640 454" width="640" height="454" role="img" aria-label="Dias entre duas compras do mesmo corredor, por departamento: quartis e mediana"><line x1="150.0" x2="150.0" y1="20" y2="416" stroke="#dde1e3" /><text x="150.0" y="432" class="eixo" text-anchor="middle">0</text><line x1="199.0" x2="199.0" y1="20" y2="416" stroke="#dde1e3" /><text x="199.0" y="432" class="eixo" text-anchor="middle">7</text><line x1="248.0" x2="248.0" y1="20" y2="416" stroke="#dde1e3" /><text x="248.0" y="432" class="eixo" text-anchor="middle">14</text><line x1="297.0" x2="297.0" y1="20" y2="416" stroke="#dde1e3" /><text x="297.0" y="432" class="eixo" text-anchor="middle">21</text><line x1="346.0" x2="346.0" y1="20" y2="416" stroke="#dde1e3" /><text x="346.0" y="432" class="eixo" text-anchor="middle">28</text><line x1="395.0" x2="395.0" y1="20" y2="416" stroke="#dde1e3" /><text x="395.0" y="432" class="eixo" text-anchor="middle">35</text><line x1="444.0" x2="444.0" y1="20" y2="416" stroke="#dde1e3" /><text x="444.0" y="432" class="eixo" text-anchor="middle">42</text><line x1="493.0" x2="493.0" y1="20" y2="416" stroke="#dde1e3" /><text x="493.0" y="432" class="eixo" text-anchor="middle">49</text><line x1="542.0" x2="542.0" y1="20" y2="416" stroke="#dde1e3" /><text x="542.0" y="432" class="eixo" text-anchor="middle">56</text><text x="580" y="16" class="rotulo-g">mediana</text><text x="140" y="42.0" class="rotulo" text-anchor="end">hortifrúti</text><g><title>hortifrúti: mediana 10 dias, metade das recompras entre 6 e 22 dias (4.471.812 recompras)</title><rect x="192.0" y="32.0" width="112.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="218.5" y="29.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="42.0" class="valor">10 d</text><text x="140" y="66.0" class="rotulo" text-anchor="end">bebês</text><g><title>bebês: mediana 12 dias, metade das recompras entre 7 e 27 dias (149.601 recompras)</title><rect x="199.0" y="56.0" width="140.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="232.5" y="53.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="66.0" class="valor">12 d</text><text x="140" y="90.0" class="rotulo" text-anchor="end">laticínios e ovos</text><g><title>laticínios e ovos: mediana 14 dias, metade das recompras entre 7 e 30 dias (3.610.877 recompras)</title><rect x="199.0" y="80.0" width="161.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="246.5" y="77.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="90.0" class="valor">14 d</text><text x="140" y="114.0" class="rotulo" text-anchor="end">bebidas</text><g><title>bebidas: mediana 14 dias, metade das recompras entre 7 e 29 dias (1.686.741 recompras)</title><rect x="199.0" y="104.0" width="154.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="246.5" y="101.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="114.0" class="valor">14 d</text><text x="140" y="138.0" class="rotulo" text-anchor="end">snacks</text><g><title>snacks: mediana 15 dias, metade das recompras entre 7 e 30 dias (1.722.115 recompras)</title><rect x="199.0" y="128.0" width="161.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="253.5" y="125.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="138.0" class="valor">15 d</text><text x="140" y="162.0" class="rotulo" text-anchor="end">padaria</text><g><title>padaria: mediana 15 dias, metade das recompras entre 7 e 30 dias (835.072 recompras)</title><rect x="199.0" y="152.0" width="161.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="253.5" y="149.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="162.0" class="valor">15 d</text><text x="140" y="186.0" class="rotulo" text-anchor="end">frios e rotisseria</text><g><title>frios e rotisseria: mediana 15 dias, metade das recompras entre 7 e 30 dias (703.466 recompras)</title><rect x="199.0" y="176.0" width="161.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="253.5" y="173.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="186.0" class="valor">15 d</text><text x="140" y="210.0" class="rotulo" text-anchor="end">congelados</text><g><title>congelados: mediana 17 dias, metade das recompras entre 8 e 31 dias (1.292.026 recompras)</title><rect x="206.0" y="200.0" width="161.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="267.5" y="197.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="210.0" class="valor">17 d</text><text x="140" y="234.0" class="rotulo" text-anchor="end">carnes e peixes</text><g><title>carnes e peixes: mediana 18 dias, metade das recompras entre 8 e 36 dias (471.309 recompras)</title><rect x="206.0" y="224.0" width="196.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="274.5" y="221.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="234.0" class="valor">18 d</text><text x="140" y="258.0" class="rotulo" text-anchor="end">café da manhã</text><g><title>café da manhã: mediana 18 dias, metade das recompras entre 9 e 35 dias (432.536 recompras)</title><rect x="213.0" y="248.0" width="182.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="274.5" y="245.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="258.0" class="valor">18 d</text><text x="140" y="282.0" class="rotulo" text-anchor="end">enlatados</text><g><title>enlatados: mediana 21 dias, metade das recompras entre 9 e 42 dias (612.541 recompras)</title><rect x="213.0" y="272.0" width="231.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="295.5" y="269.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="282.0" class="valor">21 d</text><text x="140" y="306.0" class="rotulo" text-anchor="end">massas e secos</text><g><title>massas e secos: mediana 23 dias, metade das recompras entre 11 e 46 dias (517.504 recompras)</title><rect x="227.0" y="296.0" width="245.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="309.5" y="293.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="306.0" class="valor">23 d</text><text x="140" y="330.0" class="rotulo" text-anchor="end">internacional</text><g><title>internacional: mediana 24 dias, metade das recompras entre 10 e 51 dias (137.846 recompras)</title><rect x="220.0" y="320.0" width="287.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="316.5" y="317.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="330.0" class="valor">24 d</text><text x="140" y="354.0" class="rotulo" text-anchor="end">despensa</text><g><title>despensa: mediana 28 dias, metade das recompras entre 12 e 56 dias (990.662 recompras)</title><rect x="234.0" y="344.0" width="308.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="344.5" y="341.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="354.0" class="valor">28 d</text><text x="140" y="378.0" class="rotulo" text-anchor="end">casa e limpeza</text><g><title>casa e limpeza: mediana 29 dias, metade das recompras entre 13 e 55 dias (373.691 recompras)</title><rect x="241.0" y="368.0" width="294.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="351.5" y="365.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="378.0" class="valor">29 d</text><text x="140" y="402.0" class="rotulo" text-anchor="end">higiene pessoal</text><g><title>higiene pessoal: mediana 30 dias, metade das recompras entre 14 e 62 dias (193.933 recompras)</title><rect x="248.0" y="392.0" width="322.0" height="12" rx="4" fill="#1b6a9c" fill-opacity="0.28" /><rect x="358.5" y="389.0" width="3" height="18" fill="#1b6a9c" /></g><text x="580" y="402.0" class="valor">30 d</text><text x="360.0" y="450" class="eixo" text-anchor="middle">dias entre duas compras do mesmo corredor (faixa = metade central)</text></svg></div>
+        <div><h3>A segunda tese, com o mesmo método</h3><p class="hipotese">Se a home pós-pedido mostrar, no dia em que o ciclo do departamento vence, os corredores que o cliente comprou no último pedido daquele departamento, então o intervalo até o próximo pedido cai sem aumentar o número de lembretes ignorados.
+</p>
+          <p class="nota">O ciclo é o intervalo entre duas compras do mesmo corredor pelo mesmo cliente. Hortifrúti volta em uma mediana de
+          10 dias; despensa, casa e higiene passam de 4 semanas. O lembrete
+          na home sai no dia em que o ciclo do departamento vence, e o teste usa o próprio intervalo do cliente antes do teste como covariável.
+          Limite do dado: o Instacart corta o intervalo entre pedidos em 30 dias, então o ciclo longo está subestimado.
+          Departamentos com menos de 100 mil recompras não aparecem.</p></div>
+      </div></section><section id="playbook"><header class="sec-topo"><span class="sec-num">7</span>
+      <h2>O playbook: a regra que o time de negócio lê e o sistema executa</h2><span class="leitor">produto e tecnologia</span></header>
+      <div class="duas" style="--colunas:minmax(0,1.3fr) minmax(0,1fr)">
+        <div><h3>Elegibilidade · <code>playbooks/cross-sell-espera.yaml</code></h3>
+          <table class="tabela regras"><thead><tr><th>critério</th><th>por quê</th></tr></thead><tbody><tr><td><code>pedidos_anteriores &gt;= 3</code></td><td>O recomendador precisa de histórico: com 1 a 3 pedidos só 0,2% a 0,6% dos pedidos têm volta rápida previsível.</td></tr><tr><td><code>ritmo_medio_dias &lt;= 7</code></td><td>Cliente semanal com 4+ pedidos: 30% dos pedidos e 74% das voltas rápidas previsíveis (Instacart).</td></tr><tr><td><code>status_pedido in [&#x27;confirmado&#x27;, &#x27;em_separacao&#x27;]</code></td><td>Depois de sair para entrega não dá para incluir item sem atrasar o pedido.</td></tr></tbody></table>
+          <h3>Oferta</h3><p><code>corredores_habituais_fora_do_carrinho</code> · top 3 · desempate pelo mais recente ·
+          fora: bebida alcoólica. Bebida alcoólica exige confirmação de idade na entrega; fica fora da oferta automática.</p>
+          <h3>Escala</h3><ol class="escala"><li><b>piloto</b> · 10% do tráfego · 14 dias · sem SRM e guardrails estáveis</li><li><b>teste</b> · 50% do tráfego · 14 dias · amostra do desenho atingida</li><li><b>escala</b> · 95% do tráfego · decisão = escalar; 5% ficam de holdout para medir o efeito ao longo do tempo</li></ol></div>
+        <div><h3>Como o sistema usa</h3>
+<pre class="codigo">from cross_sell import playbook as pb
+
+espera = pb.carregar("playbooks/cross-sell-espera.yaml")
+ok, motivos = pb.avaliar(espera, {
+    "pedidos_anteriores": 5,
+    "ritmo_medio_dias": 6.5,
+    "status_pedido": "em_separacao",
+})
+ofertas = pb.ofertar(espera, historico, carrinho)</pre>
+          <p class="nota">O YAML é validado com Pydantic: critério sem "porquê", guardrail ausente ou alfa fora da faixa não carregam. Campo
+          que falta recusa a elegibilidade e diz qual foi, em vez de passar calado. Mudar a regra é mudar um arquivo revisado, e o teste
+          que compara o motor com o SQL da análise falha se os dois divergirem.</p></div>
+      </div></section><section id="metodo"><header class="sec-topo"><span class="sec-num">8</span>
+      <h2>Método, limites e como reproduzir</h2><span class="leitor">dados</span></header>
+      <div class="duas" style="--colunas:minmax(0,1fr) minmax(0,1fr)">
+        <div><h3>Limites</h3><ul class="limites">
+          <li>Instacart é um mercado dos EUA de 2017, com entrega agendada. A janela de espera existe lá, mas a taxa de volta rápida de um app
+          brasileiro de delivery será outra; o que se transporta é o método e a forma do 80/20.</li>
+          <li>A tese mede associação (quem voltou trouxe o que faltava). Quanto a oferta na espera captura só o teste A/B responde.</li>
+          <li>O Hillstrom é um teste de e-mail, não de tela de app; serve para mostrar a leitura completa com sorteio verdadeiro.</li>
+          <li>O intervalo entre pedidos vem cortado em 30 dias no Instacart: ciclos longos ficam subestimados.</li>
+          <li>Não há preço no Instacart: o estudo fala em pedidos, corredores e itens, não em receita.</li></ul></div>
+        <div><h3>Reproduzir</h3>
+<pre class="codigo">uv sync
+# dados públicos, ~720 MB
+uv run python dados/baixar.py
+# tese em DuckDB, ~30 s
+uv run python analises/tese_instacart.py
+uv run python analises/experimento_hillstrom.py
+uv run python analises/desenho_teste_espera.py
+uv run python readout/gerar_readout.py
+# 23 testes e 10 defeitos plantados
+uv run pytest
+uv run python testes/sabotar.py</pre>
+          <p class="nota">Validação na entrada: 0 itens com produto desconhecido e
+          0 duplicados em 33.819.106 (Instacart); 0 linhas rejeitadas
+          pelo esquema Pydantic no Hillstrom. Cada fórmula estatística é conferida contra statsmodels/scipy e por simulação (teste A/A com
+          falso positivo perto de 5%, poder simulado perto de 80%, cobertura do IC perto de 95%).</p></div>
+      </div></section>
+<footer>Gerado por <code>readout/gerar_readout.py</code> a partir de <code>saida/*.json</code> e <code>playbooks/*.yaml</code>.</footer></main></div></body></html>
